@@ -47,5 +47,5 @@ if __name__ == '__main__':
         f.write(data)
 
     print(f"Generated {output} ({len(data)} bytes)")
-    print(f"Token: {data[0x44:0x44+64].rstrip(b'\\x00').decode('ascii')}")
+    print(f"Token: {data[0x44:0x44+64].rstrip(bytes([0])).decode('ascii')}")
     print(f"Hash:  {data[0x490:0x490+32].decode('ascii')}")

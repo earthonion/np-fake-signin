@@ -50,7 +50,7 @@ def patch_config_dat(template_path: str, output_path: str, username: str,
         online_id = username
 
     # Get country from template
-    country = data[0x1BE:0x1C0].rstrip(b'\x00').decode('ascii', errors='replace')
+    country = data[0x1BE:0x1C0].rstrip(bytes([0])).decode('ascii', errors='replace')
     if not country:
         country = 'us'
 
@@ -237,18 +237,18 @@ def show_dat_info(filepath: str):
     print(f"{basename}: {len(data)} bytes")
 
     if basename == "config.dat":
-        print(f"  [0x004] username:   '{data[0x04:0x14].rstrip(b'\\x00').decode('ascii', errors='replace')}'")
+        print(f"  [0x004] username:   '{data[0x04:0x14].rstrip(bytes([0])).decode('ascii', errors='replace')}'")
         print(f"  [0x100] account_id: {data[0x100:0x108].hex()}")
-        print(f"  [0x108] email:      '{data[0x108:0x148].rstrip(b'\\x00').decode('ascii', errors='replace')}'")
-        print(f"  [0x1AD] online_id:  '{data[0x1AD:0x1BE].rstrip(b'\\x00').decode('ascii', errors='replace')}'")
+        print(f"  [0x108] email:      '{data[0x108:0x148].rstrip(bytes([0])).decode('ascii', errors='replace')}'")
+        print(f"  [0x1AD] online_id:  '{data[0x1AD:0x1BE].rstrip(bytes([0])).decode('ascii', errors='replace')}'")
         print(f"  [0x1F8] signin_flag:{struct.unpack_from('<I', data, 0x1F8)[0]}")
-        print(f"  [0x1100] np_email:  '{data[0x1100:0x1140].rstrip(b'\\x00').decode('ascii', errors='replace')}'")
+        print(f"  [0x1100] np_email:  '{data[0x1100:0x1140].rstrip(bytes([0])).decode('ascii', errors='replace')}'")
 
     elif basename == "account.dat":
         print(f"  [0x08] account_id:  {data[0x08:0x10].hex()}")
-        print(f"  [0x51] online_id:   '{data[0x51:0x60].rstrip(b'\\x00').decode('ascii', errors='replace')}'")
-        print(f"  [0x65] np_env:      '{data[0x65:0x6D].rstrip(b'\\x00').decode('ascii', errors='replace')}'")
-        print(f"  [0x75] country:     '{data[0x75:0x78].rstrip(b'\\x00').decode('ascii', errors='replace')}'")
+        print(f"  [0x51] online_id:   '{data[0x51:0x60].rstrip(bytes([0])).decode('ascii', errors='replace')}'")
+        print(f"  [0x65] np_env:      '{data[0x65:0x6D].rstrip(bytes([0])).decode('ascii', errors='replace')}'")
+        print(f"  [0x75] country:     '{data[0x75:0x78].rstrip(bytes([0])).decode('ascii', errors='replace')}'")
         print(f"  [0xB8] version:     {data[0xB8:0xBC].hex()}")
         print(f"  [0xC0] hash:        '{data[0xC0:0xE0].decode('ascii', errors='replace')}'")
 

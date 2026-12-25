@@ -1,0 +1,49 @@
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends clang-18 llvm-18 lld-18 xxd unzip git python3
+      - name: Build PS5 SDK from source
+        run: |
+          git clone https://github.com/ps5-payload-dev/sdk.git ps5-sdk-src
+          git -C ps5-sdk-src checkout --detach dfcd88c5b30c6afd60a8ee771e46fef23e6a6aa0
+          make -C ps5-sdk-src DESTDIR="$PWD/ps5-sdk/ps5-payload-sdk" install
+      - name: Build PS4 SDK with firmware support
+        run: |
+          git clone https://github.com/ps4-payload-dev/sdk.git ps4-sdk-src
+          git -C ps4-sdk-src checkout --detach ec404898c2829712d9b774cbf5ee6ad5c388a949
+          make -C ps4-sdk-src DESTDIR="$PWD/ps4-sdk/ps4-payload-sdk" install
+      - name: Check data generators
+        run: python3 -m py_compile gen_dat/*.py
+      - name: Build payloads
+        run: make all PS5_PAYLOAD_SDK=$PWD/ps5-sdk/ps5-payload-sdk PS4_PAYLOAD_SDK=$PWD/ps4-sdk/ps4-payload-sdk
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: np-fake-signin
+          path: bin/np-fake-signin-*.elf
+      - name: Publish release on tag
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          TAG="${GITHUB_REF#refs/tags/}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --title "NP Fake Signin $TAG" --notes "Built from source against the current PS4 and PS5 payload SDKs."
+          fi
+          gh release upload "$TAG" bin/np-fake-signin-ps4.elf bin/np-fake-signin-ps5.elf --clobber
