@@ -38,7 +38,7 @@ def patch_config_dat(template_path: str, output_path: str, username: str,
 
     # Get country from template if not specified
     if country is None:
-        country = data[0x1BE:0x1C0].rstrip(bytes([0])).decode('ascii', errors='replace')
+        country = data[0x1BE:0x1C0].rstrip(b'\x00').decode('ascii', errors='replace')
         if not country:
             country = 'us'
 
@@ -85,19 +85,19 @@ def show_config_dat(filepath: str):
 
     # Parse key fields
     print("Key fields:")
-    print(f"  [0x004] username:   '{data[0x04:0x14].rstrip(bytes([0])).decode('ascii', errors='replace')}'")
+    print(f"  [0x004] username:   '{data[0x04:0x14].rstrip(b'\x00').decode('ascii', errors='replace')}'")
     print(f"  [0x100] account_id: {data[0x100:0x108].hex()}")
-    print(f"  [0x108] email:      '{data[0x108:0x148].rstrip(bytes([0])).decode('ascii', errors='replace')}'")
-    print(f"  [0x177] np_env:     '{data[0x177:0x187].rstrip(bytes([0])).decode('ascii', errors='replace')}'")
-    print(f"  [0x1AD] online_id:  '{data[0x1AD:0x1BE].rstrip(bytes([0])).decode('ascii', errors='replace')}'")
-    print(f"  [0x1BE] country:    '{data[0x1BE:0x1C0].rstrip(bytes([0])).decode('ascii', errors='replace')}'")
-    print(f"  [0x1C1] language:   '{data[0x1C1:0x1C3].rstrip(bytes([0])).decode('ascii', errors='replace')}'")
-    print(f"  [0x1C7] locale:     '{data[0x1C7:0x1D7].rstrip(bytes([0])).decode('ascii', errors='replace')}'")
+    print(f"  [0x108] email:      '{data[0x108:0x148].rstrip(b'\x00').decode('ascii', errors='replace')}'")
+    print(f"  [0x177] np_env:     '{data[0x177:0x187].rstrip(b'\x00').decode('ascii', errors='replace')}'")
+    print(f"  [0x1AD] online_id:  '{data[0x1AD:0x1BE].rstrip(b'\x00').decode('ascii', errors='replace')}'")
+    print(f"  [0x1BE] country:    '{data[0x1BE:0x1C0].rstrip(b'\x00').decode('ascii', errors='replace')}'")
+    print(f"  [0x1C1] language:   '{data[0x1C1:0x1C3].rstrip(b'\x00').decode('ascii', errors='replace')}'")
+    print(f"  [0x1C7] locale:     '{data[0x1C7:0x1D7].rstrip(b'\x00').decode('ascii', errors='replace')}'")
     print(f"  [0x1F4] field:      {struct.unpack_from('<I', data, 0x1F4)[0]}")
     print(f"  [0x1F8] signin_flag:{struct.unpack_from('<I', data, 0x1F8)[0]}")
-    print(f"  [0x1100] np_email:  '{data[0x1100:0x1140].rstrip(bytes([0])).decode('ascii', errors='replace')}'")
-    print(f"  [0x1141] birthday:  '{data[0x1141:0x114C].rstrip(bytes([0])).decode('ascii', errors='replace')}'")
-    print(f"  [0x114C] token:     '{data[0x114C:0x118C].rstrip(bytes([0])).decode('ascii', errors='replace')[:32]}...'")
+    print(f"  [0x1100] np_email:  '{data[0x1100:0x1140].rstrip(b'\x00').decode('ascii', errors='replace')}'")
+    print(f"  [0x1141] birthday:  '{data[0x1141:0x114C].rstrip(b'\x00').decode('ascii', errors='replace')}'")
+    print(f"  [0x114C] token:     '{data[0x114C:0x118C].rstrip(b'\x00').decode('ascii', errors='replace')[:32]}...'")
 
 
 if __name__ == '__main__':
